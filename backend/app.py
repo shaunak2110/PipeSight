@@ -22,6 +22,12 @@ print("[INFO] Model loaded successfully!")
 app = Flask(__name__)
 CORS(app)
 
+from db import init_db
+from log_request import log_to_db
+
+init_db(app)  # Initialize DB connection
+
+
 UPLOAD_FOLDER = os.path.join(BASE_DIR, 'backend', 'uploads')
 RESULT_FOLDER = os.path.join(BASE_DIR, 'backend', 'results')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
@@ -48,6 +54,9 @@ def upload_image():
     result_path = os.path.join(RESULT_FOLDER, filename)
     cv2.imwrite(result_path, annotated_img)
     print(f"[INFO] Count: {pipe_count} | Annotated image saved: {result_path}")
+
+    username = request.headers.get('username', 'anonymous')  # Basic identification
+    log_to_db(username, filename, pipe_count, filename)
 
     return jsonify({
         'count': pipe_count,
