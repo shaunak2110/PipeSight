@@ -6,6 +6,4 @@ __pycache__/
 *.pyd
 *.log
 *.DS_Store
-runs/
 dataset/
-*.pt
